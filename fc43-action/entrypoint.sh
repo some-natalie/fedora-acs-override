@@ -17,6 +17,7 @@ cd ~/rpmbuild/SPECS/ && dnf builddep kernel.spec -y
 # from raw.githubusercontent.com flakes, and pinning to main meant PR builds
 # never tested the PR's own patch.
 cp "$GITHUB_WORKSPACE/acs/add-acs-override.patch" ~/rpmbuild/SOURCES/add-acs-override.patch
+cp "$GITHUB_WORKSPACE/acs/skip-unpopulated-smca-banks.patch" ~/rpmbuild/SOURCES/skip-unpopulated-smca-banks.patch
 
 # Edit the spec file with some sed magics
 # Rename the whole family to kernel-acs - every subpackage is named off %{name}.
@@ -29,7 +30,9 @@ if ! grep -q '^%global package_name kernel-acs$' ~/rpmbuild/SPECS/kernel.spec; t
 fi
 sed -i 's/# define buildid .local/%define buildid .acs/g' ~/rpmbuild/SPECS/kernel.spec
 sed -i '/^Patch1:*/a Patch1000: add-acs-override.patch' ~/rpmbuild/SPECS/kernel.spec
+sed -i '/^Patch1000: add-acs-override.patch/a Patch1001: skip-unpopulated-smca-banks.patch' ~/rpmbuild/SPECS/kernel.spec
 sed -i '/^ApplyOptionalPatch patch-*/a ApplyOptionalPatch add-acs-override.patch' ~/rpmbuild/SPECS/kernel.spec
+sed -i '/^ApplyOptionalPatch add-acs-override.patch/a ApplyOptionalPatch skip-unpopulated-smca-banks.patch' ~/rpmbuild/SPECS/kernel.spec
 sed -i 's|cp ./bpf/tools/sbin/bpftool %{buildroot}%{_libexecdir}/kselftests/bpf/bpftool|cp /usr/bin/bpftool %{buildroot}%{_libexecdir}/kselftests/bpf/bpftool|' ~/rpmbuild/SPECS/kernel.spec
 
 # %prep checks each patch is declared by grepping ${RPM_PACKAGE_NAME}.spec, so
