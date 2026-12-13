@@ -1,0 +1,15 @@
+diff --git a/arch/x86/kernel/cpu/mce/amd.c b/arch/x86/kernel/cpu/mce/amd.c
+index 1cc20b855b7e..9e6fe5798181 100644
+--- a/arch/x86/kernel/cpu/mce/amd.c
++++ b/arch/x86/kernel/cpu/mce/amd.c
+@@ -345,6 +345,10 @@ static void smca_configure(unsigned int bank, unsigned int cpu)
+ 	hwid_mcatype = HWID_MCATYPE(val.h & MCI_IPID_HWID,
+ 				    (val.h & MCI_IPID_MCATYPE) >> 16);
+
++	/* Skip init for unused banks */
++	if (!hwid_mcatype)
++		this_cpu_ptr(mce_banks_array)[bank].ctl = 0;
++
+ 	for (i = 0; i < ARRAY_SIZE(smca_hwid_mcatypes); i++) {
+ 		s_hwid = &smca_hwid_mcatypes[i];
+
